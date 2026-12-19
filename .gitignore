@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.coverage
+.venv/
+venv/
+.env
+.DS_Store
+data/*.sqlite3
+data/*.sqlite3-journal
+data/*.sqlite3-wal

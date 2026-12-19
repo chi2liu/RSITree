@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSITree — Reviewing Recursive Self-Improvement in Language Agents One Patch at a Time</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">⎇</span>
+      <div>
+        <div class="brand-title">RSITree</div>
+        <div class="brand-sub">Patch-Level Attribution &amp; Selective Merging Workbench</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="run-select-wrap">
+        <span>Run:</span>
+        <select id="runSelect"></select>
+      </label>
+      <button id="btnStep" class="btn btn-primary" title="Run one live RSITree self-improvement step from selected node">+1 RSI Step</button>
+      <button id="btnSwap" class="btn btn-secondary" title="Compare Seed Editor (G0) vs Evolved Editor on the same snapshot">Editor-Swap Probe</button>
+      <button id="btnExport" class="btn btn-ghost" title="Export active agent snapshot JSON">Export JSON</button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="statusbar hidden"></div>
+
+  <main class="workspace">
+    <!-- Left Column: Interactive Evolution Tree -->
+    <section class="panel panel-tree">
+      <div class="panel-header">
+        <h2>1. Evolution Tree</h2>
+        <span id="runMetaBadge" class="badge badge-neutral"></span>
+      </div>
+      <div class="tree-legend">
+        <span><i class="dot dot-seed"></i>Seed</span>
+        <span><i class="dot dot-keep"></i>Improved</span>
+        <span><i class="dot dot-fork"></i>Human Fork</span>
+        <span><i class="dot dot-stall"></i>No-Merge</span>
+      </div>
+      <div id="treeContainer" class="tree-container">
+        <svg id="treeSvg" width="100%" height="560"></svg>
+      </div>
+      <div class="panel-footer">
+        <div class="mini-note">Click any node to inspect its patches, diffs, and case evidence, or rollback &amp; fork from an ancestor.</div>
+      </div>
+    </section>
+
+    <!-- Center Column: Patch Review Board + Case Evidence -->
+    <section class="panel panel-center">
+      <div class="panel-header">
+        <div>
+          <h2 id="nodeHeading">2. Patch Review Board</h2>
+          <div id="nodeSubheading" class="subline"></div>
+        </div>
+        <div class="header-actions">
+          <button id="btnCherryPick" class="btn btn-accent">Cherry-Pick Selected &amp; Fork</button>
+        </div>
+      </div>
+
+      <div id="kpiRow" class="kpi-row"></div>
+
+      <div class="section-label">
+        <span>Candidate Self-Edit Patches (Counterfactual Attribution)</span>
+        <span id="attrSummary" class="muted"></span>
+      </div>
+      <div id="patchList" class="patch-list"></div>
+
+      <div class="section-label" style="margin-top:14px;">
+        <span>Active Agent Diff (Rules &amp; Sandboxed Python Tools)</span>
+        <span id="activeCount" class="muted"></span>
+      </div>
+      <div id="activeConfig" class="active-config"></div>
+
+      <div class="section-label" style="margin-top:14px;">
+        <span>Validation Case Evidence (Fixed / Broken / Failing)</span>
+        <div class="split-tabs">
+          <button class="tab-btn active" data-split="val">Val (12)</button>
+          <button class="tab-btn" data-split="train">Train (16)</button>
+          <button class="tab-btn" data-split="test">Locked Test (24)</button>
+        </div>
+      </div>
+      <div id="caseTableWrap" class="case-table-wrap"></div>
+    </section>
+
+    <!-- Right Column: Human-in-the-Loop Fork & Editor-Swap Probe -->
+    <section class="panel panel-right">
+      <div class="panel-header">
+        <h2>3. Steer &amp; Verify RSI</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Editor-Swap Recursive Probe</div>
+        <p class="card-desc">Tests whether the evolved meta-editor proposes higher-Keep-Rate patches than the seed editor (G0) on the <em>exact same</em> target snapshot.</p>
+        <div id="swapPanel" class="swap-panel">
+          <div class="empty-hint">No Editor-Swap probe recorded for this run yet. Click <b>Editor-Swap Probe</b> above to run one.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">Human-in-the-Loop Custom Fork</div>
+        <p class="card-desc">Inject a custom prompt rule or sandboxed Python <code>transform(raw_output, task_input)</code> tool from the selected node and immediately evaluate on Val &amp; Test.</p>
+        <div class="form-group">
+          <label>Custom Rule Title</label>
+          <input id="customRuleTitle" type="text" placeholder="e.g., Strict ISO Date & USD Rounding" />
+        </div>
+        <div class="form-group">
+          <label>Custom Rule Instruction</label>
+          <textarea id="customRuleContent" rows="3" placeholder="Concise instruction appended to the agent prompt..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Custom Python Tool (optional)</label>
+          <input id="customToolTitle" type="text" placeholder="e.g., Strip Markdown Fences" style="margin-bottom:6px;" />
+          <textarea id="customToolCode" rows="4" class="mono" placeholder="def transform(raw_output, task_input):&#10;    return raw_output.strip()"></textarea>
+        </div>
+        <button id="btnCustomFork" class="btn btn-primary full-width">Apply &amp; Fork New Branch</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">Negative Feedback Memory</div>
+        <p class="card-desc">Rejected patches automatically fed back into subsequent meta-improvement rounds to prevent repeated mistakes.</p>
+        <div id="negMemList" class="neg-mem-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
